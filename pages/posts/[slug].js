@@ -10,6 +10,7 @@ import SectionSeparator from '../../components/section-separator'
 import Layout from '../../components/layout'
 import { getAllPostsWithSlug, getPostAndMorePosts } from '../../lib/api'
 import PostTitle from '../../components/post-title'
+import { postUrl } from '../../lib/feeds'
 
 export default function Post({ post, morePosts, preview }) {
   const router = useRouter()
@@ -31,6 +32,10 @@ export default function Post({ post, morePosts, preview }) {
                 <title>
                   {`${post.title} | Thanachon's Blog`}
                 </title>
+                <link rel="canonical" href={postUrl(post.slug)} />
+                {post.excerpt && (
+                  <meta key="description" name="description" content={post.excerpt} />
+                )}
                 <meta property="og:image" content={post.coverImage.url} />
               </Head>
               <PostHeader
@@ -55,6 +60,11 @@ export default function Post({ post, morePosts, preview }) {
 export async function getStaticProps({ params, preview = false }) {
   const data = await getPostAndMorePosts(params.slug, preview)
 
+  // A missing post must answer 404. Retried after a minute, so a failed fetch heals.
+  if (!data?.post) {
+    return { notFound: true, revalidate: 60 }
+  }
+
   return {
     props: {
       preview,
@@ -68,6 +78,7 @@ export async function getStaticPaths() {
   const allPosts = await getAllPostsWithSlug()
   return {
     paths: allPosts?.map(({ slug }) => `/posts/${slug}`) ?? [],
-    fallback: true,
+    // Blocking, so crawlers get the full page or a real 404, never a loading shell.
+    fallback: 'blocking',
   }
 }
