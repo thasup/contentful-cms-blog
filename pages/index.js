@@ -5,6 +5,7 @@ import Intro from '../components/intro'
 import Layout from '../components/layout'
 import { getAllPostsForHome } from '../lib/api'
 import Head from 'next/head'
+import { SITE_URL } from '../lib/feeds'
 
 export default function Index({ preview, allPosts }) {
   const heroPost = allPosts[0]
@@ -14,6 +15,7 @@ export default function Index({ preview, allPosts }) {
       <Layout preview={preview}>
         <Head>
           <title>{"Thanachon's Blog | A place where ideas run wild."}</title>
+          <link rel="canonical" href={`${SITE_URL}/`} />
         </Head>
         <Container>
           <Intro />
